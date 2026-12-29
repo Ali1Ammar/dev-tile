@@ -1,0 +1,45 @@
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+// The release key lives outside the project so it can never be committed.
+val signingDir = File(System.getProperty("user.home"), ".android/devtile")
+val signingProps = Properties().apply {
+    val file = signingDir.resolve("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+android {
+    namespace = "io.github.hasanalqaisi.devtile"
+    compileSdk = 36
+    defaultConfig {
+        applicationId = "io.github.hasanalqaisi.devtile"
+        minSdk = 29
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
+    }
+    signingConfigs {
+        if (!signingProps.isEmpty) create("release") {
+            storeFile = signingDir.resolve(signingProps.getProperty("storeFile"))
+            storePassword = signingProps.getProperty("password")
+            keyAlias = signingProps.getProperty("keyAlias")
+            keyPassword = signingProps.getProperty("password")
+        }
+    }
+    buildTypes {
+        release {
+            // Without the key, the release build is left unsigned.
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }

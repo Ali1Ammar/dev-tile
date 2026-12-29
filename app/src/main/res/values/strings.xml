@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Dev Tile</string>
+    <string name="tile_label">Dev mode</string>
+</resources>
